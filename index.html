@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TIKS Self-Implementation Framework</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #45bbce 0%, #e2408e 100%);
+            padding: 10px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #45bbce 0%, #e2408e 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header-logo {
+            max-width: 180px;
+            height: auto;
+            margin-bottom: 15px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .storage-warning {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 10px 15px;
+            margin: 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #856404;
+            display: none;
+        }
+
+        .storage-warning.show {
+            display: block;
+        }
+
+        .progress-section {
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .progress-item {
+            margin-bottom: 15px;
+        }
+
+        .progress-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .progress-bar-container {
+            height: 25px;
+            background: #e0e0e0;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #45bbce 0%, #039db7 100%);
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        .overall-progress .progress-bar {
+            background: linear-gradient(90deg, #e2408e 0%, #b62370 100%);
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .phase {
+            margin-bottom: 30px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .phase-header {
+            background: #304050;
+            color: white;
+            padding: 12px 15px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+        }
+
+        .phase-header:hover {
+            background: #273340;
+        }
+
+        .phase-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .phase-progress {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .phase-content {
+            padding: 15px;
+            display: none;
+        }
+
+        .phase.expanded .phase-content {
+            display: block;
+        }
+
+        .subsection {
+            margin-bottom: 20px;
+        }
+
+        .subsection-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #45bbce;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 10px;
+            margin-bottom: 6px;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        .checklist-item:hover {
+            background: #f8f9fa;
+        }
+
+        .checklist-item.completed {
+            background: #f0fdf4;
+        }
+
+        .checklist-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-right: 10px;
+            cursor: pointer;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .checklist-item label {
+            cursor: pointer;
+            flex-grow: 1;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        .checklist-item.completed label {
+            text-decoration: line-through;
+            color: #6b7280;
+        }
+
+        .expand-all {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .expand-all button {
+            background: #45bbce;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: background 0.2s;
+            margin: 0 5px;
+        }
+
+        .expand-all button:hover {
+            background: #039db7;
+        }
+
+        .reset-button {
+            background: #ef4444;
+        }
+
+        .reset-button:hover {
+            background: #dc2626;
+        }
+
+        .download-button {
+            background: #10b981;
+        }
+
+        .download-button:hover {
+            background: #059669;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <img src="https://www.ideagen.com/media/s1ypgkx3/ideagen-logo-white-rgb.png" alt="Ideagen Logo" class="header-logo" onerror="this.style.display='none'">
+            <h1>Self-Implementation Framework</h1>
+            <p>Track your TIKS VMS implementation progress</p>
+        </div>
+
+        <div class="storage-warning" id="storageWarning">
+            ⚠️ Progress saving is disabled in this view. Download your progress or open this file directly in your browser to save your work.
+        </div>
+
+        <div class="progress-section">
+            <div class="progress-item overall-progress">
+                <div class="progress-label">
+                    <span>Overall Progress</span>
+                    <span id="overall-percentage">0%</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="overall-bar" style="width: 0%">0%</div>
+                </div>
+            </div>
+
+            <div id="phase-progress-bars"></div>
+        </div>
+
+        <div class="content">
+            <div class="expand-all">
+                <button onclick="expandAll()">Expand All</button>
+                <button onclick="collapseAll()">Collapse All</button>
+                <button class="download-button" onclick="downloadProgress()">Download Progress</button>
+                <button class="reset-button" onclick="resetProgress()">Reset All</button>
+            </div>
+
+            <div id="checklist-container"></div>
+        </div>
+    </div>
+
+    <script>
+        const checklistData = [
+            {
+                phase: "Phase 1: Planning (Before Configuration)",
+                items: [
+                    { section: "Checklist", item: "Client requirements documented" },
+                    { section: "Checklist", item: "Number of locations identified" },
+                    { section: "Checklist", item: "User types defined (visitor/contractor/staff)" },
+                    { section: "Checklist", item: "Compliance requirements listed" },
+                    { section: "Checklist", item: "Form fields mapped out" },
+                    { section: "Checklist", item: "Workflow decision points identified" },
+                    { section: "Checklist", item: "Approval process defined" },
+                    { section: "Checklist", item: "Hardware needs confirmed" },
+                    { section: "Checklist", item: "EPP integration requirements clarified" },
+                    { section: "Checklist", item: "Branding assets collected (logo, colors, images)" }
+                ]
+            },
+            {
+                phase: "Phase 2: Initial Setup (Week 1)",
+                items: [
+                    { section: "Day 1-2: Foundation", item: "Complete Module 1: Create organization and account" },
+                    { section: "Day 1-2: Foundation", item: "Configure basic settings" },
+                    { section: "Day 1-2: Foundation", item: "Set up first system admin user" },
+                    { section: "Day 3-4: Locations", item: "Complete Module 2: Create all site locations" },
+                    { section: "Day 3-4: Locations", item: "Configure geofencing (if required)" },
+                    { section: "Day 3-4: Locations", item: "Generate QR codes" },
+                    { section: "Day 3-4: Locations", item: "Test location settings" },
+                    { section: "Day 5: Testing", item: "Test check-in at each location" },
+                    { section: "Day 5: Testing", item: "Verify geofencing works" },
+                    { section: "Day 5: Testing", item: "Confirm QR codes are functional" }
+                ]
+            },
+            {
+                phase: "Phase 3: Content & Compliance (Week 2)",
+                items: [
+                    { section: "Day 1-2: Inductions", item: "Complete Module 3.1: Prepare induction materials" },
+                    { section: "Day 1-2: Inductions", item: "Upload inductions for each user type" },
+                    { section: "Day 1-2: Inductions", item: "Set validity periods" },
+                    { section: "Day 1-2: Inductions", item: "Test induction completion" },
+                    { section: "Day 3-4: Compliance", item: "Complete Module 3.2: Define compliance record types" },
+                    { section: "Day 3-4: Compliance", item: "Configure approval requirements" },
+                    { section: "Day 3-4: Compliance", item: "Set expiry dates" },
+                    { section: "Day 3-4: Compliance", item: "Test document upload process" },
+                    { section: "Day 5: Policies", item: "Complete Module 11.1: Upload policy documents" },
+                    { section: "Day 5: Policies", item: "Configure acceptance requirements" },
+                    { section: "Day 5: Policies", item: "Test policy display" }
+                ]
+            },
+            {
+                phase: "Phase 4: Forms & Workflows (Week 3)",
+                items: [
+                    { section: "Day 1-3: Forms", item: "Complete Module 4.1: Build all required forms" },
+                    { section: "Day 1-3: Forms", item: "Set up conditional logic" },
+                    { section: "Day 1-3: Forms", item: "Configure file uploads" },
+                    { section: "Day 1-3: Forms", item: "Test forms on both kiosk and mobile" },
+                    { section: "Day 4-5: Workflows", item: "Complete Module 4.2: Create workflows" },
+                    { section: "Day 4-5: Workflows", item: "Configure approval conditions" },
+                    { section: "Day 4-5: Workflows", item: "Link workflows to locations" },
+                    { section: "Day 4-5: Workflows", item: "Test complete workflow process" }
+                ]
+            },
+            {
+                phase: "Phase 5: Users & Branding (Week 4)",
+                items: [
+                    { section: "Day 1-2: User Management", item: "Complete Module 5: Create all admin users" },
+                    { section: "Day 1-2: User Management", item: "Assign location approvers" },
+                    { section: "Day 1-2: User Management", item: "Test approval notifications" },
+                    { section: "Day 1-2: User Management", item: "Verify permissions" },
+                    { section: "Day 3: Branding", item: "Complete Module 6: Customize kiosk appearance" },
+                    { section: "Day 3: Branding", item: "Upload logo and background" },
+                    { section: "Day 3: Branding", item: "Set brand colors" },
+                    { section: "Day 3: Branding", item: "Preview on kiosk" },
+                    { section: "Day 4-5: Advanced Features", item: "Configure pre-registration (if needed)" },
+                    { section: "Day 4-5: Advanced Features", item: "Set up EPP integration (if applicable)" },
+                    { section: "Day 4-5: Advanced Features", item: "Configure hardware" },
+                    { section: "Day 4-5: Advanced Features", item: "Test all features end-to-end" }
+                ]
+            },
+            {
+                phase: "Phase 6: Testing & Training (Week 5)",
+                items: [
+                    { section: "1. Visitor Check-In", item: "New visitor at kiosk" },
+                    { section: "1. Visitor Check-In", item: "New visitor on mobile" },
+                    { section: "1. Visitor Check-In", item: "Returning visitor" },
+                    { section: "1. Visitor Check-In", item: "With approval workflow" },
+                    { section: "1. Visitor Check-In", item: "Without approval workflow" },
+                    { section: "2. Contractor Check-In", item: "EPP contractor" },
+                    { section: "2. Contractor Check-In", item: "TIKS-only contractor" },
+                    { section: "2. Contractor Check-In", item: "With compliance requirements" },
+                    { section: "2. Contractor Check-In", item: "With document uploads" },
+                    { section: "3. Pre-Registration", item: "Bulk upload" },
+                    { section: "3. Pre-Registration", item: "Email notification" },
+                    { section: "3. Pre-Registration", item: "Mobile completion" },
+                    { section: "3. Pre-Registration", item: "Kiosk entry" },
+                    { section: "4. Approvals", item: "Receive notification" },
+                    { section: "4. Approvals", item: "Review documents" },
+                    { section: "4. Approvals", item: "Approve/decline" },
+                    { section: "4. Approvals", item: "User notification" },
+                    { section: "5. Reporting", item: "Filter records" },
+                    { section: "5. Reporting", item: "Download reports" },
+                    { section: "5. Reporting", item: "View history" },
+                    { section: "5. Reporting", item: "Broadcast SMS" }
+                ]
+            }
+        ];
+
+        let storageAvailable = true;
+
+        function testLocalStorage() {
+            try {
+                localStorage.setItem('test', 'test');
+                localStorage.removeItem('test');
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function initializeChecklist() {
+            storageAvailable = testLocalStorage();
+            
+            if (!storageAvailable) {
+                document.getElementById('storageWarning').classList.add('show');
+            }
+
+            const container = document.getElementById('checklist-container');
+            const progressBarsContainer = document.getElementById('phase-progress-bars');
+            
+            checklistData.forEach(function(phase, phaseIndex) {
+                const progressDiv = document.createElement('div');
+                progressDiv.className = 'progress-item';
+                progressDiv.innerHTML = '<div class="progress-label"><span>' + phase.phase + '</span><span id="phase-' + phaseIndex + '-percentage">0%</span></div><div class="progress-bar-container"><div class="progress-bar" id="phase-' + phaseIndex + '-bar" style="width: 0%">0%</div></div>';
+                progressBarsContainer.appendChild(progressDiv);
+
+                const phaseDiv = document.createElement('div');
+                phaseDiv.className = 'phase';
+                
+                const phaseHeader = document.createElement('div');
+                phaseHeader.className = 'phase-header';
+                phaseHeader.innerHTML = '<span class="phase-title">' + phase.phase + '</span><span class="phase-progress" id="phase-' + phaseIndex + '-header">0 / ' + phase.items.length + '</span>';
+                phaseHeader.onclick = function() { togglePhase(phaseDiv); };
+                
+                const phaseContent = document.createElement('div');
+                phaseContent.className = 'phase-content';
+                
+                const sections = {};
+                phase.items.forEach(function(item) {
+                    if (!sections[item.section]) {
+                        sections[item.section] = [];
+                    }
+                    sections[item.section].push(item.item);
+                });
+                
+                let itemGlobalIndex = 0;
+                Object.keys(sections).forEach(function(sectionName) {
+                    const subsection = document.createElement('div');
+                    subsection.className = 'subsection';
+                    
+                    const subsectionTitle = document.createElement('div');
+                    subsectionTitle.className = 'subsection-title';
+                    subsectionTitle.textContent = sectionName;
+                    subsection.appendChild(subsectionTitle);
+                    
+                    sections[sectionName].forEach(function(itemText) {
+                        const checklistItem = document.createElement('div');
+                        checklistItem.className = 'checklist-item';
+                        
+                        const checkbox = document.createElement('input');
+                        checkbox.type = 'checkbox';
+                        checkbox.id = 'item-' + phaseIndex + '-' + itemGlobalIndex;
+                        checkbox.onchange = function() { handleCheckboxChange(phaseIndex, checklistItem); };
+                        
+                        const label = document.createElement('label');
+                        label.htmlFor = 'item-' + phaseIndex + '-' + itemGlobalIndex;
+                        label.textContent = itemText;
+                        
+                        checklistItem.appendChild(checkbox);
+                        checklistItem.appendChild(label);
+                        subsection.appendChild(checklistItem);
+                        itemGlobalIndex++;
+                    });
+                    
+                    phaseContent.appendChild(subsection);
+                });
+                
+                phaseDiv.appendChild(phaseHeader);
+                phaseDiv.appendChild(phaseContent);
+                container.appendChild(phaseDiv);
+            });
+            
+            loadProgress();
+            updateAllProgress();
+        }
+
+        function togglePhase(phaseDiv) {
+            phaseDiv.classList.toggle('expanded');
+        }
+
+        function expandAll() {
+            document.querySelectorAll('.phase').forEach(function(phase) {
+                phase.classList.add('expanded');
+            });
+        }
+
+        function collapseAll() {
+            document.querySelectorAll('.phase').forEach(function(phase) {
+                phase.classList.remove('expanded');
+            });
+        }
+
+        function handleCheckboxChange(phaseIndex, checklistItem) {
+            if (checklistItem.querySelector('input').checked) {
+                checklistItem.classList.add('completed');
+            } else {
+                checklistItem.classList.remove('completed');
+            }
+            updateAllProgress();
+            saveProgress();
+        }
+
+        function updateAllProgress() {
+            let totalItems = 0;
+            let totalCompleted = 0;
+            
+            checklistData.forEach(function(phase, phaseIndex) {
+                const phaseCheckboxes = document.querySelectorAll('#checklist-container .phase:nth-child(' + (phaseIndex + 1) + ') input[type="checkbox"]');
+                const phaseTotal = phaseCheckboxes.length;
+                let phaseCompleted = 0;
+                phaseCheckboxes.forEach(function(cb) {
+                    if (cb.checked) phaseCompleted++;
+                });
+                const phasePercentage = phaseTotal > 0 ? Math.round((phaseCompleted / phaseTotal) * 100) : 0;
+                
+                totalItems += phaseTotal;
+                totalCompleted += phaseCompleted;
+                
+                const phaseBar = document.getElementById('phase-' + phaseIndex + '-bar');
+                const phasePercentageLabel = document.getElementById('phase-' + phaseIndex + '-percentage');
+                const phaseHeader = document.getElementById('phase-' + phaseIndex + '-header');
+                
+                if (phaseBar && phasePercentageLabel && phaseHeader) {
+                    phaseBar.style.width = phasePercentage + '%';
+                    phaseBar.textContent = phasePercentage + '%';
+                    phasePercentageLabel.textContent = phasePercentage + '%';
+                    phaseHeader.textContent = phaseCompleted + ' / ' + phaseTotal;
+                }
+            });
+            
+            const overallPercentage = totalItems > 0 ? Math.round((totalCompleted / totalItems) * 100) : 0;
+            const overallBar = document.getElementById('overall-bar');
+            const overallPercentageLabel = document.getElementById('overall-percentage');
+            
+            if (overallBar && overallPercentageLabel) {
+                overallBar.style.width = overallPercentage + '%';
+                overallBar.textContent = overallPercentage + '%';
+                overallPercentageLabel.textContent = overallPercentage + '%';
+            }
+        }
+
+        function saveProgress() {
+            if (!storageAvailable) return;
+            
+            try {
+                const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+                const progress = [];
+                checkboxes.forEach(function(cb) {
+                    progress.push(cb.checked);
+                });
+                localStorage.setItem('tiksImplementationProgress', JSON.stringify(progress));
+            } catch (e) {
+                console.log('Could not save progress:', e);
+            }
+        }
+
+        function loadProgress() {
+            if (!storageAvailable) return;
+            
+            try {
+                const saved = localStorage.getItem('tiksImplementationProgress');
+                if (saved) {
+                    const progress = JSON.parse(saved);
+                    const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+                    checkboxes.forEach(function(cb, index) {
+                        if (progress[index]) {
+                            cb.checked = true;
+                            cb.closest('.checklist-item').classList.add('completed');
+                        }
+                    });
+                }
+            } catch (e) {
+                console.log('Could not load progress:', e);
+            }
+        }
+
+        function downloadProgress() {
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+            const progress = [];
+            checkboxes.forEach(function(cb) {
+                progress.push(cb.checked);
+            });
+            
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(progress));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", "tiks_progress_" + new Date().toISOString().split('T')[0] + ".json");
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+        }
+
+        function resetProgress() {
+            if (confirm('Are you sure you want to reset all progress? This cannot be undone.')) {
+                if (storageAvailable) {
+                    try {
+                        localStorage.removeItem('tiksImplementationProgress');
+                    } catch (e) {
+                        console.log('Could not clear storage:', e);
+                    }
+                }
+                document.querySelectorAll('input[type="checkbox"]').forEach(function(cb) {
+                    cb.checked = false;
+                    cb.closest('.checklist-item').classList.remove('completed');
+                });
+                updateAllProgress();
+            }
+        }
+
+        initializeChecklist();
+    </script>
+</body>
+</html>
